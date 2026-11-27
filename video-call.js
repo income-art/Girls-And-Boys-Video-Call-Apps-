@@ -466,10 +466,10 @@ endCallBtn.addEventListener("click", async () => {
 });
 
 // Authentication
-onAuthStateChanged(auth, async user => {
-  currentUser = user;
+auth.authStateReady().then(async () => {
+  currentUser = auth.currentUser;
 
-  if (!user) {
+  if (!currentUser) {
     callStatus.textContent = "Please login first";
     return;
   }
@@ -481,6 +481,10 @@ onAuthStateChanged(auth, async user => {
   if (targetUid) {
     await startCall();
   }
+
+}).catch(error => {
+  console.error("Auth Error:", error);
+  callStatus.textContent = "Login Error: " + error.message;
 });
 
 console.log("Video Call System Ready!");
