@@ -465,6 +465,7 @@ endCallBtn.addEventListener("click", async () => {
   callStatus.textContent = "Call Ended";
 });
 
+
 // Authentication
 auth.authStateReady().then(async () => {
   currentUser = auth.currentUser;
@@ -475,6 +476,38 @@ auth.authStateReady().then(async () => {
   }
 
   callStatus.textContent = "Ready";
+
+  const params = new URLSearchParams(location.search);
+  const incomingCallId = params.get("incoming");
+
+  if (incomingCallId) {
+    currentCallId = incomingCallId;
+    isCaller = false;
+
+    const callRef = ref(db, "calls/" + incomingCallId);
+    const snapshot = await get(callRef);
+
+    if (!snapshot.exists()) {
+      callStatus.textContent = "Call not found";
+      return;
+    }
+
+    const call = snapshot.val();
+
+    if (
+      call.calleeId !== currentUser.uid ||
+      call.status !== "ringing" ||
+      !call.offer
+    ) {
+      callStatus.textContent = "Invalid or expired call";
+      return;
+    }
+
+    incomingCall.hidden = false;
+    callStatus.textContent = "Incoming Video Call";
+
+    return;
+  }
 
   listenForIncomingCalls();
 
