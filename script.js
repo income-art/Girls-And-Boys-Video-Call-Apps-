@@ -11,18 +11,21 @@ import {
   browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 
+
 import {
   getDatabase,
   ref,
   update,
   set,
   push,
+  get,
   onValue,
   onDisconnect,
   serverTimestamp,
   query,
   orderByChild
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-database.js";
+
 
 import {
   getMessaging,
@@ -455,6 +458,110 @@ function loadActiveUsers() {
   });
 }
 
+
+
+async function loadChatUsers() {
+  const list = document.getElementById("chatUsersList");
+
+  if (!currentUser || !list) return;
+
+  list.innerHTML = "<p>Loading conversations...</p>";
+
+  try {
+    const chatsSnap = await get(
+      ref(db, "users/" + currentUser.uid + "/chats")
+    );
+
+    if (!chatsSnap.exists()) {
+      list.innerHTML = '<p class="empty-chat">No conversations yet.</p>';
+      return;
+    }
+
+    const conversations = [];
+
+    for (const chatId of Object.keys(chatsSnap.val())) {
+      const membersSnap = await get(
+        ref(db, "chats/" + chatId + "/members")
+      );
+
+      if (!membersSnap.exists()) continue;
+
+      const members = Object.keys(membersSnap.val());
+      const otherUid = members.find(uid => uid !== currentUser.uid);
+
+      if (!otherUid) continue;
+
+      const userSnap = await get(ref(db, "users/" + otherUid));
+      if (!userSnap.exists()) continue;
+
+      const user = userSnap.val();
+      user.uid = otherUid;
+
+      const messagesSnap = await get(
+        ref(db, "chats/" + chatId + "/messages")
+      );
+
+      let latest = null;
+
+      if (messagesSnap.exists()) {
+        messagesSnap.forEach(child => {
+          const msg = child.val();
+
+          if (!latest || (msg.timestamp || 0) > (latest.timestamp || 0)) {
+            latest = msg;
+          }
+        });
+      }
+
+      conversations.push({
+        user,
+        text: latest ? latest.text : "No messages yet",
+        timestamp: latest ? latest.timestamp || 0 : 0
+      });
+    }
+
+    conversations.sort((a, b) => b.timestamp - a.timestamp);
+    list.innerHTML = "";
+
+    if (!conversations.length) {
+      list.innerHTML = '<p class="empty-chat">No conversations yet.</p>';
+      return;
+    }
+
+    conversations.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "chat-user-row";
+
+      const photo = document.createElement("img");
+      photo.className = "chat-user-avatar";
+      photo.src = item.user.photo || "";
+      photo.alt = "User";
+
+      const info = document.createElement("div");
+      info.className = "chat-user-info";
+
+      const name = document.createElement("h3");
+      name.textContent = item.user.name || "User";
+
+      const preview = document.createElement("p");
+      preview.textContent = item.text;
+
+      info.append(name, preview);
+      row.append(photo, info);
+
+      row.addEventListener("click", () => openChat(item.user));
+
+      list.appendChild(row);
+    });
+
+  } catch (error) {
+    console.error("Chat List Error:", error);
+    list.innerHTML = "<p>Could not load conversations.</p>";
+  }
+}
+
+
+
 // Open Personal Chat
 async function openChat(user) {
   if (!currentUser || user.uid === currentUser.uid) return;
@@ -487,6 +594,7 @@ if (!videoCallBtn && chatHeader) {
 }
 
   document.getElementById("activeSection").hidden = true;
+  document.getElementById("chatHomeSection").hidden = true;
   document.getElementById("profileSection").hidden = true;
   document.getElementById("chatSection").hidden = false;
 
@@ -632,6 +740,7 @@ document.getElementById("backToUsers").addEventListener(
 );
 
 // Navigation
+
 function showSection(section) {
   if (messagesListener) {
     messagesListener();
@@ -643,23 +752,18 @@ function showSection(section) {
   document.getElementById("activeSection").hidden =
     section !== "active";
 
-  document.getElementById("chatSection").hidden =
+  document.getElementById("chatHomeSection").hidden =
     section !== "chat";
+
+  document.getElementById("chatSection").hidden = true;
 
   document.getElementById("profileSection").hidden =
     section !== "profile";
+
+  if (section === "chat") {
+    loadChatUsers();
+  }
 }
 
-document.getElementById("activeTab").addEventListener("click", () => {
-  showSection("active");
-});
-
-document.getElementById("chatTab").addEventListener("click", () => {
-  showSection("chat");
-});
-
-document.getElementById("profileTab").addEventListener("click", () => {
-  showSection("profile");
-});
 
 console.log("Girls And Boys Video Call Apps Ready!");
