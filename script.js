@@ -654,4 +654,19 @@ function showSection(section) {
     section !== "profile";
 }
 
+
+// Navigation Button Events
+document.getElementById("activeTab").addEventListener("click", () => {
+  showSection("active");
+});
+
+document.getElementById("chatTab").addEventListener("click", () => {
+  showSection("chat");
+});
+
+document.getElementById("profileTab").addEventListener("click", () => {
+  showSection("profile");
+});
+
+
 console.log("Girls And Boys Video Call Apps Ready!");
