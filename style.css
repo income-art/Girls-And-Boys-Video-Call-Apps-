@@ -253,3 +253,140 @@ button {
   display: block;
   visibility: visible;
 }
+
+
+
+/* Full Screen Mobile Layout */
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+#homeSection {
+  height: 100%;
+  width: 100%;
+}
+
+#chatSection:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 70px);
+  padding: 10px;
+  overflow: hidden;
+}
+
+#chatSection[hidden] {
+  display: none !important;
+}
+
+.chat-header {
+  flex-shrink: 0;
+  border-radius: 0;
+  padding: 12px;
+}
+
+#chatUserName {
+  overflow-wrap: anywhere;
+}
+
+#chatList {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  overflow-y: auto;
+  margin-top: 8px;
+  border-radius: 0;
+}
+
+.chat-input-area {
+  flex-shrink: 0;
+  padding: 10px 0;
+  background: white;
+}
+
+#messageInput {
+  font-size: 16px;
+}
+
+.bottom-nav {
+  height: 70px;
+  max-width: 100%;
+  z-index: 100;
+}
+
+.bottom-nav button {
+  padding: 18px 5px;
+  font-size: 17px;
+}
+
+
+/* Keep message input above mobile keyboard */
+
+.app-container {
+  height: var(--visible-height, 100dvh);
+}
+
+body.keyboard-open .bottom-nav {
+  display: none !important;
+}
+
+body.keyboard-open #chatSection:not([hidden]) {
+  height: var(--visible-height);
+  max-height: var(--visible-height);
+  padding-bottom: 5px;
+}
+
+body.keyboard-open .chat-input-area {
+  flex-shrink: 0;
+  padding-bottom: 5px;
+}
+
+/* Chat Header Layout */
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#chatUserInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+}
+
+#chatUserInfo #chatUserPhoto {
+  width: 55px;
+  height: 55px;
+}
+
+#chatUserInfo #chatUserName {
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+#videoCallBtn {
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  width: auto;
+  min-width: max-content;
+  font-size: 14px !important;
+}
