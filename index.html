@@ -28,55 +28,48 @@
     </main>
 
     <main id="homeSection" hidden>
-      <div class="profile-card">
-        <img id="userPhoto" src="" alt="Profile">
-        <h3 id="userName"></h3>
-        <p id="userEmail"></p>
-        <button id="logoutBtn">Logout</button>
+
+  <nav class="bottom-nav">
+    <button id="activeTab">Active</button>
+    <button id="chatTab">Chat</button>
+    <button id="profileTab">Profile</button>
+  </nav>
+
+  <section id="activeSection">
+    <h3>Active Users</h3>
+    <div id="usersList">Loading users...</div>
+  </section>
+
+  <section id="chatSection" hidden>
+    <div class="chat-header">
+      <button id="backToUsers">←</button>
+      <img id="chatUserPhoto" src="" alt="User">
+      <div>
+        <h3 id="chatUserName">Select a User</h3>
+        <p id="chatUserStatus">Personal Chat</p>
       </div>
-
-      <nav class="bottom-nav">
-        <button id="activeTab">Active</button>
-        <button id="chatTab">Chat</button>
-        <button id="profileTab">Profile</button>
-      </nav>
-
-      <section id="activeSection">
-        <h3>Active Users</h3>
-        <div id="usersList">Loading users...</div>
-      </section>
-
-
-<section id="chatSection" hidden>
-  <div class="chat-header">
-    <button id="backToUsers">←</button>
-    <img id="chatUserPhoto" src="" alt="User">
-    <div>
-      <h3 id="chatUserName">Select a User</h3>
-      <p id="chatUserStatus">Personal Chat</p>
     </div>
-  </div>
 
-  <div id="chatList">
-    <p>Select a user to start chatting.</p>
-  </div>
+    <div id="chatList">
+      <p>Select a user to start chatting.</p>
+    </div>
 
-  <div class="chat-input-area">
-    <input
-      type="text"
-      id="messageInput"
-      placeholder="Write a message..."
-    >
-    <button id="sendMessageBtn">Send</button>
-  </div>
-</section>
+    <div class="chat-input-area">
+      <input type="text" id="messageInput" placeholder="Write a message...">
+      <button id="sendMessageBtn">Send</button>
+    </div>
+  </section>
 
+  <section id="profileSection" hidden>
+    <div class="profile-card">
+      <img id="userPhoto" src="" alt="Profile">
+      <h3 id="userName"></h3>
+      <p id="userEmail"></p>
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </section>
 
-      <section id="profileSection" hidden>
-        <h3>My Profile</h3>
-        <p>Welcome to your profile.</p>
-      </section>
-    </main>
+</main>
 
   </div>
 
