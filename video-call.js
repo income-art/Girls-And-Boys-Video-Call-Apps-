@@ -170,16 +170,24 @@ async function setRemoteDescription(description) {
   pendingCandidates = [];
 }
 
-// Listen for Call Status
+
+//Listen for Call Status
 function listenForCallStatus() {
-  if (callListener) callListener();
+  if (callListener) {
+    callListener();
+    callListener = null;
+  }
 
   const callRef = ref(db, `calls/${currentCallId}`);
 
   callListener = onValue(callRef, async snapshot => {
     const data = snapshot.val();
 
-    if (!data) return;
+    if (!data) {
+      await cleanupCall();
+      callStatus.textContent = "Call Ended";
+      return;
+    }
 
     if (
       isCaller &&
@@ -196,17 +204,21 @@ function listenForCallStatus() {
       }
     }
 
-    if (data.status === "rejected") {
-      await cleanupCall();
-      callStatus.textContent = "Call Rejected";
-    }
+    if (
+      data.status === "rejected" ||
+      data.status === "ended"
+    ) {
+      const message =
+        data.status === "rejected"
+          ? "Call Rejected"
+          : "Call Ended";
 
-    if (data.status === "ended") {
       await cleanupCall();
-      callStatus.textContent = "Call Ended";
+      callStatus.textContent = message;
     }
   });
 }
+
 
 // Start Video Call
 async function startCall() {
