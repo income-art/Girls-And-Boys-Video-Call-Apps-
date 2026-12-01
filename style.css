@@ -253,3 +253,60 @@ button {
   display: block;
   visibility: visible;
 }
+
+
+/* Full Screen Chat List */
+#chatHomeSection {
+  width: 100%;
+  min-height: calc(100dvh - 130px);
+  background: #ffffff;
+  box-sizing: border-box;
+  padding: 18px 14px;
+  overflow-y: auto;
+}
+
+.chat-home-header {
+  padding: 8px 4px 18px;
+}
+
+.chat-home-header h2 {
+  font-size: 25px;
+  margin: 0 0 5px;
+  color: #222;
+}
+
+.chat-home-header p {
+  color: #999;
+  margin: 0;
+  font-size: 14px;
+}
+
+.chat-users-list {
+  width: 100%;
+}
+
+.empty-chat {
+  text-align: center;
+  color: #999;
+  padding: 40px 10px;
+}
+
+/* Mobile Full Display */
+@media (max-width: 600px) {
+  .app-container {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  #homeSection {
+    width: 100%;
+  }
+
+  #chatHomeSection {
+    padding: 16px 12px;
+    min-height: calc(100dvh - 130px);
+  }
+}
