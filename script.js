@@ -470,14 +470,15 @@ const chatHeader = document.querySelector("#chatSection .chat-header");
 
 let videoCallBtn = document.getElementById("videoCallBtn");
 
-if (!videoCallBtn && chatHeader) {
-  videoCallBtn = document.createElement("button");
+if (!chatHeader) return;
 
+if (!videoCallBtn) {
+  videoCallBtn = document.createElement("button");
   videoCallBtn.id = "videoCallBtn";
   videoCallBtn.textContent = "📹 Video Call";
 
   videoCallBtn.style.cssText =
-    "background:#16a34a;color:white;border:0;border-radius:10px;padding:10px 14px;font-size:14px;margin:8px;";
+    "background:#16a34a;color:white;border:0;border-radius:10px;padding:10px 14px;font-size:14px;margin:8px;white-space:nowrap;";
 
   videoCallBtn.addEventListener("click", () => {
     if (!currentChatUser) return;
@@ -486,8 +487,25 @@ if (!videoCallBtn && chatHeader) {
       "video-call.html?to=" +
       encodeURIComponent(currentChatUser.uid);
   });
+}
 
-  chatHeader.appendChild(videoCallBtn);
+// Add button to header first
+chatHeader.appendChild(videoCallBtn);
+
+// User Photo and Info
+const userPhoto = document.getElementById("chatUserPhoto");
+const userInfo = document.getElementById("chatUserName").parentElement;
+
+let userInfoBox = document.getElementById("chatUserInfo");
+
+if (!userInfoBox) {
+  userInfoBox = document.createElement("div");
+  userInfoBox.id = "chatUserInfo";
+
+  userInfoBox.appendChild(userPhoto);
+  userInfoBox.appendChild(userInfo);
+
+  chatHeader.insertBefore(userInfoBox, videoCallBtn);
 }
 
   document.getElementById("activeSection").hidden = true;
@@ -668,5 +686,30 @@ document.getElementById("profileTab").addEventListener("click", () => {
   showSection("profile");
 });
 
+
+
+// Mobile Keyboard Adjustment
+function adjustKeyboard() {
+  const viewport = window.visualViewport;
+
+  if (!viewport) return;
+
+  document.documentElement.style.setProperty(
+    "--visible-height",
+    viewport.height + "px"
+  );
+
+  document.body.classList.toggle(
+    "keyboard-open",
+    viewport.height < window.innerHeight - 120
+  );
+}
+
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", adjustKeyboard);
+  window.visualViewport.addEventListener("scroll", adjustKeyboard);
+  window.addEventListener("resize", adjustKeyboard);
+  adjustKeyboard();
+}
 
 console.log("Girls And Boys Video Call Apps Ready!");
