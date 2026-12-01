@@ -251,6 +251,65 @@ logoutBtn.addEventListener("click", async () => {
   }
 });
 
+
+
+// Incoming Video Call Listener
+let incomingCallListener = null;
+let incomingCallDataListeners = {};
+let seenIncomingCalls = {};
+
+function startIncomingCallListener() {
+  if (!currentUser) return;
+
+  if (incomingCallListener) {
+    incomingCallListener();
+    incomingCallListener = null;
+  }
+
+  const incomingRef = ref(db, "incomingCalls/" + currentUser.uid);
+
+  incomingCallListener = onValue(incomingRef, (snapshot) => {
+    snapshot.forEach((child) => {
+      const callId = child.key;
+
+      if (!callId || incomingCallDataListeners[callId]) return;
+
+      const callRef = ref(db, "calls/" + callId);
+
+      incomingCallDataListeners[callId] = onValue(callRef, (callSnapshot) => {
+        if (!callSnapshot.exists()) return;
+
+        const call = callSnapshot.val();
+
+        if (
+          call.calleeId !== currentUser.uid ||
+          call.status !== "ringing" ||
+          !call.offer ||
+          seenIncomingCalls[callId]
+        ) {
+          return;
+        }
+
+        seenIncomingCalls[callId] = true;
+
+        const answer = confirm(
+          "📹 Incoming Video Call!\n\n" +
+          "Someone is calling you.\n\n" +
+          "ভিডিও কল দেখতে OK চাপুন।"
+        );
+
+        if (answer) {
+          location.href =
+            "video-call.html?incoming=" +
+            encodeURIComponent(callId);
+        }
+      });
+    });
+  });
+}
+
+
+
 // Authentication State
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
@@ -285,6 +344,7 @@ onAuthStateChanged(auth, async (user) => {
       startPresence(user);
       loadActiveUsers();
 startChatNotifications();
+startIncomingCallListener();
 
     } catch (error) {
       console.error(error);
